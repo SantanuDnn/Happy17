@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy 17, Drishti ✨</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --gold:#ffd166;
+    --soft:#f8f4f0;
+  }
+  html,body{
+    height:100%;margin:0;font-family:"Helvetica Neue",Arial,sans-serif;
+    background:linear-gradient(180deg,#081023 0%, #081827 60%);
+    color:var(--soft);
+  }
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .stage{
+    width:100%;max-width:900px;background:rgba(255,255,255,0.03);
+    border-radius:18px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.6);
+    position:relative;overflow:hidden;
+  }
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  h1{margin:0;font-size:22px}
+  .controls{display:flex;gap:8px;}
+  .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;}
+  .candles-area{padding:20px;display:flex;justify-content:center;align-items:center;}
+  .candles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .candle{width:18px;height:80px;background:linear-gradient(180deg,#fff,#ffdede);
+    border-radius:6px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.25);}
+  .candle .stripe{position:absolute;width:100%;height:100%;
+    background:repeating-linear-gradient(180deg,rgba(0,0,0,.02)0 6px,transparent 6px 12px);
+    border-radius:6px;}
+  .flame{width:18px;height:28px;position:absolute;top:-20px;border-radius:50%;
+    filter:drop-shadow(0 6px 10px rgba(255,130,160,.2));}
+  .flame .inner{width:10px;height:16px;border-radius:50%;
+    background:radial-gradient(circle at 40% 30%,#fff7a6 0%,#ffd36b 30%,#ff8da0 70%);}
+  .blow .flame{animation:blow .7s forwards;}
+  @keyframes blow{
+    0%{transform:translateY(0) scale(1);opacity:1}
+    100%{transform:translateY(-30px) scale(.2) rotate(-20deg);opacity:0}
+  }
+  .present{text-align:center;padding:20px;position:relative;}
+  .cake{width:300px;margin:0 auto;opacity:0;transform:translateY(20px) scale(.95);
+    transition:all .8s ease;}
+  .cake.show{opacity:1;transform:translateY(0) scale(1);}
+  .layer{background:#fff;border-radius:12px;padding:16px;margin-bottom:8px;}
+  .msg{font-size:26px;font-weight:800;color:#2b1f2f;}
+  .small-msg{margin-top:10px;font-size:15px;color:#eee;}
+  canvas#confetti{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <header>
+      <h1>Happy 17 — Drishti 🎂</h1>
+      <div class="controls">
+        <button id="playBtn" class="btn">Play Music ▶</button>
+        <button id="muteBtn" class="btn">Mute 🔇</button>
+      </div>
+    </header>
+
+    <div class="candles-area">
+      <div class="candles" id="candles"></div>
+    </div>
+
+    <div class="present">
+      <canvas id="confetti"></canvas>
+      <div id="cake" class="cake">
+        <div class="layer">
+          <div class="msg">Happy 17</div>
+        </div>
+        <div class="layer">For Drishti 💖</div>
+        <div class="small-msg">May your days shine brighter than all these flames ✨</div>
+      </div>
+    </div>
+
+    <audio id="bgm" loop preload="auto">
+      <source src="music.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+</div>
+
+<script>
+/* Build 16 candles */
+const candlesEl = document.getElementById('candles');
+for(let i=0;i<16;i++){
+  const c=document.createElement('div');
+  c.className='candle';
+  c.innerHTML='<div class="stripe"></div><div class="flame"><div class="inner"></div></div>';
+  candlesEl.appendChild(c);
+}
+
+let blown=false;
+function triggerBlow(){
+  if(blown)return;blown=true;
+  const items=[...document.querySelectorAll('.candle')];
+  let delay=200;
+  items.forEach((el,idx)=>{
+    setTimeout(()=>{
+      el.classList.add('blow');
+    },delay*idx);
+  });
+  setTimeout(()=>{document.getElementById('cake').classList.add('show');confetti();},delay*items.length+800);
+}
+
+/* Confetti */
+function confetti(){
+  const canvas=document.getElementById('confetti'),ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const pieces=[];
+  for(let i=0;i<100;i++){pieces.push({x:Math.random()*canvas.width,y:Math.random()*-canvas.height,
+    w:6,h:6,vx:-2+Math.random()*4,vy:2+Math.random()*5,color:`hsl(${Math.random()*360},100%,70%)`});}
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.05;if(p.y>canvas.height)p.y=0;
+      ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.w,p.h);});
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* Click to trigger */
+document.getElementById('stage').addEventListener('click',triggerBlow);
+
+/* Audio controls */
+const bgm=document.getElementById('bgm');
+document.getElementById('playBtn').onclick=()=>bgm.play();
+document.getElementById('muteBtn').onclick=()=>{bgm.muted=!bgm.muted};
+</script>
+</body>
+</html>
